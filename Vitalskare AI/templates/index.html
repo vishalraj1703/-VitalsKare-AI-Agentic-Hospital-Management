@@ -1,0 +1,3885 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VitalsKare AI - Agentic Hospital System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #D4A574 0%, #C9A876 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #D4A574 0%, #C9A876 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .logo-text h1 {
+            font-size: 28px;
+            background: linear-gradient(135deg, #D4A574 0%, #C9A876 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text p {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-badge {
+            background: #f0f0f0;
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #D4A574 0%, #C9A876 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #D4A574 0%, #C9A876 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 165, 116, 0.4);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-info h3 {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+
+        .stat-icon.blue {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .stat-icon.red {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+
+        .stat-icon.orange {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+        }
+
+        .stat-icon.green {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+        }
+
+        /* 🆕 AGENTIC FEATURES SECTION */
+        .agentic-dashboard {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .agentic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .agentic-header h2 {
+            font-size: 20px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        .agent-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .agent-card {
+            background: linear-gradient(135deg, #D4A57410 0%, #C9A87610 100%);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #D4A574;
+            transition: all 0.3s;
+        }
+
+        .agent-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(212, 165, 116, 0.2);
+        }
+
+        .agent-card.active {
+            animation: agentPulse 1.5s infinite;
+        }
+
+        @keyframes agentPulse {
+
+            0%,
+            100% {
+                border-left-color: #D4A574;
+            }
+
+            50% {
+                border-left-color: #27ae60;
+            }
+        }
+
+        .agent-name {
+            font-weight: bold;
+            color: #D4A574;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .agent-status {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .agent-actions {
+            font-size: 11px;
+            color: #27ae60;
+            margin-top: 5px;
+        }
+
+        .content-area {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .card-header h2 {
+            font-size: 20px;
+            color: #333;
+        }
+
+        .patients-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .patient-item {
+            padding: 15px;
+            border-left: 4px solid #ddd;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .patient-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .patient-item.critical {
+            border-left-color: #e74c3c;
+            background: #fee;
+        }
+
+        .patient-item.high {
+            border-left-color: #f39c12;
+            background: #ffeaa7;
+        }
+
+        .patient-item.medium {
+            border-left-color: #3498db;
+            background: #e3f2fd;
+        }
+
+        .patient-item.low {
+            border-left-color: #27ae60;
+            background: #e8f5e9;
+        }
+
+        .patient-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .patient-name {
+            font-weight: bold;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .risk-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .risk-badge.critical {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .risk-badge.high {
+            background: #f39c12;
+            color: white;
+        }
+
+        .risk-badge.medium {
+            background: #3498db;
+            color: white;
+        }
+
+        .risk-badge.low {
+            background: #27ae60;
+            color: white;
+        }
+
+        .patient-details {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* 🆕 GROUPED ALERTS */
+        .alert-item {
+            padding: 15px;
+            border-left: 4px solid #ddd;
+            margin-bottom: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            position: relative;
+        }
+
+        .alert-item.critical {
+            border-left-color: #e74c3c;
+            background: #fee;
+            animation: pulse 2s infinite;
+        }
+
+        .alert-item.high {
+            border-left-color: #f39c12;
+            background: #ffeaa7;
+        }
+
+        .alert-item.medium {
+            border-left-color: #3498db;
+            background: #e3f2fd;
+        }
+
+        .alert-item.grouped {
+            border: 2px solid #D4A574;
+            background: linear-gradient(135deg, #D4A57410 0%, #C9A87610 100%);
+        }
+
+        .alert-time {
+            font-size: 11px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        /* 🆕 PATIENT ALERTS GROUPING */
+        .patient-alert-card {
+            padding: 16px;
+            margin-bottom: 12px;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid #ddd;
+        }
+
+        .patient-alert-card.critical {
+            border-left-color: #e74c3c;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffe8e8 100%);
+        }
+
+        .patient-alert-card.critical:hover {
+            background: linear-gradient(135deg, #ffe8e8 0%, #ffd6d6 100%);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.2);
+        }
+
+        .patient-alert-card.high {
+            border-left-color: #f39c12;
+            background: linear-gradient(135deg, #fffaf0 0%, #fff3e0 100%);
+        }
+
+        .patient-alert-card.high:hover {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe6cc 100%);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.2);
+        }
+
+        .patient-alert-card.medium {
+            border-left-color: #3498db;
+            background: linear-gradient(135deg, #f0f7ff 0%, #e3f2fd 100%);
+        }
+
+        .patient-alert-card.medium:hover {
+            background: linear-gradient(135deg, #e3f2fd 0%, #d1e7fd 100%);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.2);
+        }
+
+        .patient-alert-card.low {
+            border-left-color: #27ae60;
+            background: linear-gradient(135deg, #f0fff4 0%, #e8f5e9 100%);
+        }
+
+        .patient-alert-card.low:hover {
+            background: linear-gradient(135deg, #e8f5e9 0%, #d9f0d9 100%);
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.2);
+        }
+
+        .patient-alert-icon {
+            font-size: 28px;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .patient-alert-main {
+            flex: 1;
+        }
+
+        .patient-alert-name {
+            font-weight: 600;
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .patient-alert-count {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .patient-alert-arrow {
+            font-size: 20px;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .patient-alert-card:hover .patient-alert-arrow {
+            color: #667eea;
+            transform: translateX(3px);
+        }
+
+        .alert-detail-item {
+            padding: 16px;
+            margin-bottom: 12px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #ddd;
+        }
+
+        .alert-detail-item.critical {
+            border-left-color: #e74c3c;
+            background: #fee;
+        }
+
+        .alert-detail-item.high {
+            border-left-color: #f39c12;
+            background: #ffeaa7;
+        }
+
+        .alert-detail-item.medium {
+            border-left-color: #3498db;
+            background: #e3f2fd;
+        }
+
+        .alert-detail-item.low {
+            border-left-color: #27ae60;
+            background: #e8f5e9;
+        }
+
+        /* 🆕 PROTOCOL ACTIVATION BUTTONS */
+        .protocol-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .protocol-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .protocol-btn.sepsis {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .protocol-btn.cardiac {
+            background: #e67e22;
+            color: white;
+        }
+
+        .protocol-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content.large {
+            max-width: 900px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+            color: #333;
+        }
+
+        .close-modal {
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #D4A574;
+            border-bottom-color: #D4A574;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .vital-box {
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .vital-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .vital-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .vital-unit {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .prediction-card {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .prediction-card.ai {
+            background: linear-gradient(135deg, #D4A57410 0%, #C9A87610 100%);
+            border-left-color: #D4A574;
+        }
+
+        .prediction-header {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .prediction-card.ai .prediction-header {
+            color: #667eea;
+        }
+
+        .probability-bar {
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .probability-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #f39c12, #e74c3c);
+            transition: width 0.3s;
+        }
+
+        /* 🆕 VOICE COMMAND BUTTON */
+        .voice-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            font-size: 32px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .voice-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .voice-button.listening {
+            animation: voicePulse 1s infinite;
+        }
+
+        @keyframes voicePulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            }
+
+            50% {
+                transform: scale(1.15);
+                box-shadow: 0 15px 50px rgba(212, 165, 116, 0.8);
+            }
+        }
+
+        /* 🆕 AUTONOMOUS ACTION LOG */
+        .action-log {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .action-item {
+            padding: 10px;
+            background: white;
+            border-left: 3px solid #27ae60;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .action-item.auto {
+            border-left-color: #667eea;
+        }
+
+        .action-timestamp {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 20px;
+        }
+
+        .billing-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .billing-table th,
+        .billing-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .billing-table th {
+            background: #f9f9f9;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .billing-table .suspicious {
+            background: #fee;
+        }
+
+        .chat-container {
+            height: 400px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .chat-message.user {
+            background: #e3f2fd;
+            margin-left: 20%;
+        }
+
+        .chat-message.ai {
+            background: #f3e5f5;
+            margin-right: 20%;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+        }
+
+        /* 🆕 LEARNING METRICS */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, #27ae6010 0%, #27ae6020 100%);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #27ae60;
+        }
+
+        .metric-card.improving {
+            animation: metricGlow 2s infinite;
+        }
+
+        @keyframes metricGlow {
+
+            0%,
+            100% {
+                border-left-color: #27ae60;
+            }
+
+            50% {
+                border-left-color: #2ecc71;
+            }
+        }
+
+        .metric-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #27ae60;
+        }
+
+        .metric-change {
+            font-size: 12px;
+            color: #27ae60;
+            margin-top: 5px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f0f0f0;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 4px;
+        }
+
+        @media (max-width: 768px) {
+            .content-area {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .voice-button {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+                bottom: 20px;
+                right: 20px;
+            }
+        }
+        /* Discharge Summary Styles */
+.discharge-summary-view {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.discharge-header {
+    text-align: center;
+    border-bottom: 3px solid #667eea;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+
+.discharge-header h2 {
+    color: #667eea;
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.patient-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    background: #f9f9f9;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+.info-item {
+    display: flex;
+    gap: 10px;
+}
+
+.info-label {
+    font-weight: bold;
+    color: #666;
+    min-width: 120px;
+}
+
+.info-value {
+    color: #333;
+}
+
+.summary-section {
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 8px;
+    border-left: 4px solid #D4A574;
+}
+
+.summary-section h3 {
+    color: #D4A574;
+    margin-bottom: 15px;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.summary-section p {
+    white-space: pre-wrap;
+    line-height: 1.8;
+    color: #444;
+}
+
+.discharge-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px solid #e0e0e0;
+}
+
+.no-summary {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+}
+
+.loading-summary {
+    text-align: center;
+    padding: 40px;
+}
+
+.loading-summary .spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #667eea;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 20px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+        /* 💊 NURSE FEATURES STYLING */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        .data-table tbody tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .data-table th {
+            background: #f5f5f5;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-given {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-missed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-running {
+            background: #d1ecf1;
+            color: #0c5460;
+            animation: statusPulse 2s infinite;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .iv-drip-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .iv-drip-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .iv-drip-card.running {
+            border: 2px solid #27ae60;
+        }
+
+        .iv-drip-card.completed {
+            border: 2px solid #95a5a6;
+            opacity: 0.7;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+
+        .time-remaining {
+            display: inline-block;
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .time-remaining.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .time-remaining.danger {
+            background: #f8d7da;
+            color: #721c24;
+            animation: timePulse 1s infinite;
+        }
+
+        @keyframes timePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .risk-low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .risk-medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .risk-high {
+            background: #f8d7da;
+            color: #721c24;
+            font-weight: bold;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .filter-group select {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 13px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-group select:hover {
+            border-color: #667eea;
+        }
+
+        .filter-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons .btn {
+            padding: 6px 12px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: #333;
+        }
+
+        .content-area > div {
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .filter-group {
+                flex-direction: column;
+            }
+
+            .filter-group select {
+                width: 100%;
+            }
+
+            .data-table {
+                font-size: 13px;
+            }
+
+            .data-table th,
+            .data-table td {
+                padding: 8px;
+            }
+
+            .iv-drip-card {
+                padding: 12px;
+            }
+
+            #ivDripsContainer {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+    <audio id="alertSound"
+        src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuCzPDZiy0JGGm98OScTgwOUKvl8LZjHAU2kdvy0n0vBSh+zPLaizsKEmCz6+uoVRIJQ5zg8sFuIwUrgcz..."
+        preload="auto"></audio>
+
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">⚕️</div>
+                <div class="logo-text">
+                    <h1>VitalsKare AI</h1>
+                    <p>🤖 Agentic Hospital Management System</p>
+                </div>
+            </div>
+            <div class="user-info">
+                <div class="user-badge">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div>
+                        <div id="userName" style="font-weight: bold;">User</div>
+                        <div id="userRole" style="font-size: 12px; color: #666;">Role</div>
+                    </div>
+                </div>
+                <button class="btn btn-primary" id="addPatientBtn">➕ Add Patient</button>
+                <button class="btn btn-danger" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Stats Dashboard -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- 🆕 AGENTIC AI DASHBOARD -->
+        <div class="agentic-dashboard" id="agenticDashboard" style="display: none;">
+            <div class="agentic-header">
+                <h2>
+                    🤖 AI Agent Activity
+                    <span class="ai-badge">LIVE</span>
+                </h2>
+                <button class="btn btn-primary" onclick="toggleAgentDashboard()">
+                    <span id="toggleAgentText">Hide</span>
+                </button>
+            </div>
+            <div class="agent-grid" id="agentGrid">
+                <div class="agent-card" id="agent-triage">
+                    <div class="agent-name">🎯 Triage Agent</div>
+                    <div class="agent-status">Ready</div>
+                    <div class="agent-actions">0 actions today</div>
+                </div>
+                <div class="agent-card" id="agent-resource">
+                    <div class="agent-name">🏥 Resource Agent</div>
+                    <div class="agent-status">Monitoring</div>
+                    <div class="agent-actions">0 actions today</div>
+                </div>
+                <div class="agent-card" id="agent-treatment">
+                    <div class="agent-name">💊 Treatment Agent</div>
+                    <div class="agent-status">Ready</div>
+                    <div class="agent-actions">0 actions today</div>
+                </div>
+                <div class="agent-card" id="agent-monitoring">
+                    <div class="agent-name">📊 Monitoring Agent</div>
+                    <div class="agent-status">Surveillance active</div>
+                    <div class="agent-actions">0 actions today</div>
+                </div>
+                <div class="agent-card" id="agent-learning">
+                    <div class="agent-name">🧠 Learning Agent</div>
+                    <div class="agent-status">Analyzing outcomes</div>
+                    <div class="agent-actions">Model improving</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="content-area">
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📋 Patients</h2>
+                        <input type="text" id="searchPatient" placeholder="🔍 Search patients..."
+                            style="padding: 8px 15px; border: 2px solid #e0e0e0; border-radius: 8px; width: 250px;">
+                    </div>
+                    <div class="patients-list" id="patientsList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">🏥</div>
+                            <p>No patients found</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <h2>🔔 Smart Alerts</h2>
+                        <span id="alertCount"
+                            style="background: #e74c3c; color: white; padding: 5px 12px; border-radius: 20px; font-size: 12px;">0</span>
+                    </div>
+                    <div style="max-height: 600px; overflow-y: auto;" id="alertsList">
+                        <div class="empty-state">
+                            <div class="empty-state-icon">✅</div>
+                            <p>No pending alerts</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 💊 MEDICINES SECTION - Only for Nurses -->
+            <div id="medicinesSectionContainer" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>💊 Medicine Management</h2>
+                        <div style="display: flex; gap: 10px;">
+                            <select id="medicinePatientFilter" onchange="loadMedicines()" style="padding: 8px 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                <option value="">All Patients</option>
+                            </select>
+                            <select id="medicineStatusFilter" onchange="loadMedicines()" style="padding: 8px 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                <option value="">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="given">Given</option>
+                                <option value="missed">Missed</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="document.getElementById('addMedicineModal').style.display='flex'">➕ Add Medicine</button>
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
+                                    <th style="padding: 12px; text-align: left;">Patient</th>
+                                    <th style="padding: 12px; text-align: left;">Medicine</th>
+                                    <th style="padding: 12px; text-align: center;">Dosage</th>
+                                    <th style="padding: 12px; text-align: center;">Frequency</th>
+                                    <th style="padding: 12px; text-align: center;">Next Dose</th>
+                                    <th style="padding: 12px; text-align: center;">Status</th>
+                                    <th style="padding: 12px; text-align: center;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="medicinesTableBody">
+                                <tr><td colspan="7" style="text-align: center; padding: 20px; color: #999;">No medicines scheduled</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 💉 IV DRIP SECTION - Only for Nurses -->
+            <div id="ivDripsSectionContainer" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>💉 IV Drip Management</h2>
+                        <div style="display: flex; gap: 10px;">
+                            <select id="ivDripPatientFilter" onchange="loadIVDrips()" style="padding: 8px 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                <option value="">All Patients</option>
+                            </select>
+                            <select id="ivDripStatusFilter" onchange="loadIVDrips()" style="padding: 8px 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                <option value="">All Status</option>
+                                <option value="running">Running</option>
+                                <option value="completed">Completed</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="document.getElementById('addIVDripModal').style.display='flex'">➕ Start IV Drip</button>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 15px; padding: 15px 0;">
+                        <div id="ivDripsContainer">
+                            <div style="text-align: center; color: #999; padding: 40px;">No active IV drips</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 📋 VITALS SCHEDULE SECTION - Only for Nurses -->
+            <div id="vitalsScheduleSectionContainer" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>📋 Vitals Schedule</h2>
+                        <div style="display: flex; gap: 10px;">
+                            <select id="vitalsPatientFilter" onchange="loadVitalsSchedule()" style="padding: 8px 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                <option value="">All Patients</option>
+                            </select>
+                            <select id="vitalsRiskFilter" onchange="loadVitalsSchedule()" style="padding: 8px 12px; border: 2px solid #e0e0e0; border-radius: 8px;">
+                                <option value="">All Risk Levels</option>
+                                <option value="Low">Low (2x/day)</option>
+                                <option value="Medium">Medium (4x/day)</option>
+                                <option value="High">High (7x/day)</option>
+                            </select>
+                            <button class="btn btn-primary" onclick="initializeVitalsSchedule()">🔄 Initialize Schedules</button>
+                        </div>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" style="width: 100%; border-collapse: collapse;">
+                            <thead>
+                                <tr style="background: #f5f5f5; border-bottom: 2px solid #e0e0e0;">
+                                    <th style="padding: 12px; text-align: left;">Patient</th>
+                                    <th style="padding: 12px; text-align: center;">Risk Level</th>
+                                    <th style="padding: 12px; text-align: center;">Scheduled Time</th>
+                                    <th style="padding: 12px; text-align: center;">Status</th>
+                                    <th style="padding: 12px; text-align: center;">Time Remaining</th>
+                                    <th style="padding: 12px; text-align: center;">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="vitalsScheduleTableBody">
+                                <tr><td colspan="6" style="text-align: center; padding: 20px; color: #999;">No vitals scheduled</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🆕 VOICE COMMAND BUTTON -->
+    <button class="voice-button" id="voiceBtn" onclick="toggleVoiceCommand()">
+        🎤
+    </button>
+
+    <!-- Add Patient Modal -->
+    <div class="modal" id="addPatientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>➕ Admit New Patient</h2>
+                <button class="close-modal" onclick="closeModal('addPatientModal')">&times;</button>
+            </div>
+            <form id="addPatientForm">
+                <div class="form-group">
+                    <label>Patient Name *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Age</label>
+                        <input type="number" name="age">
+                    </div>
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select name="gender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Blood Group</label>
+                        <select name="blood_group">
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" name="phone">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Emergency Contact</label>
+                    <input type="tel" name="emergency_contact">
+                </div>
+                <div class="form-group">
+                    <label>Symptoms *</label>
+                    <textarea name="symptoms" rows="3" required placeholder="Describe patient symptoms..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Medical History</label>
+                    <textarea name="medical_history" rows="2"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Allergies</label>
+                        <input type="text" name="allergies" placeholder="e.g., Penicillin">
+                    </div>
+                    <div class="form-group">
+                        <label>Chronic Conditions</label>
+                        <input type="text" name="chronic_conditions" placeholder="e.g., Diabetes">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 16px;">
+                    🤖 Admit Patient (AI will triage)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Patient Details Modal -->
+    <div class="modal" id="patientDetailsModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2 id="patientDetailsName">Patient Details</h2>
+                <button class="close-modal" onclick="closeModal('patientDetailsModal')">&times;</button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab(event, 'overview')">Overview</button>
+                <button class="tab" onclick="switchTab(event, 'vitals')">Vitals</button>
+                <button class="tab" onclick="switchTab(event, 'predictions')">AI Predictions</button>
+                <button class="tab" onclick="switchTab(event, 'tests')">Tests</button>
+                <button class="tab" onclick="switchTab(event, 'billing')">Billing</button>
+                <button class="tab" onclick="switchTab(event, 'aichat')">AI Assistant</button>
+                <button class="tab" onclick="switchTab(event, 'dischargeSummary')">📄 Discharge Summary</button>
+            </div>
+
+            <div id="overview" class="tab-content active">
+                <div id="patientOverview"></div>
+                <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="showRecordVitalsModal()">📊 Record Vitals</button>
+                    <button class="btn btn-warning" onclick="showUploadTestModal()">🧪 Upload Test</button>
+                    <button class="btn btn-success" onclick="dischargePatient()" id="dischargeBtn">✅ Discharge</button>
+                    <button class="btn btn-danger protocol-btn sepsis" onclick="activateSepsisProtocol()">
+                        🤖 Activate Sepsis Protocol
+                    </button>
+                </div>
+            </div>
+
+            <div id="vitals" class="tab-content">
+                <div id="vitalsHistory"></div>
+                <div class="chart-container">
+                    <canvas id="vitalsChart"></canvas>
+                </div>
+            </div>
+
+            <div id="predictions" class="tab-content">
+                <div id="predictionsContent"></div>
+            </div>
+
+            <div id="tests" class="tab-content">
+                <div id="testsContent"></div>
+            </div>
+
+            <div id="billing" class="tab-content">
+                <div id="billingContent"></div>
+            </div>
+
+            <div id="aichat" class="tab-content">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Ask AI about this patient...">
+                        <button class="btn btn-primary" onclick="sendAIMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+            <div id="dischargeSummary" class="tab-content">
+            <div id="dischargeSummaryContent"></div>
+            </div>
+
+
+
+        </div>
+    </div>
+
+    <!-- Record Vitals Modal -->
+    <div class="modal" id="recordVitalsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📊 Record Vital Signs</h2>
+                <button class="close-modal" onclick="closeModal('recordVitalsModal')">&times;</button>
+            </div>
+            <form id="recordVitalsForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Heart Rate (bpm)</label>
+                        <input type="number" name="heart_rate" required min="0" max="250">
+                    </div>
+                    <div class="form-group">
+                        <label>Oxygen Saturation (%)</label>
+                        <input type="number" name="oxygen_saturation" required min="0" max="100">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Blood Pressure (Systolic)</label>
+                        <input type="number" name="blood_pressure_sys" required min="0" max="300">
+                    </div>
+                    <div class="form-group">
+                        <label>Blood Pressure (Diastolic)</label>
+                        <input type="number" name="blood_pressure_dia" required min="0" max="200">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Temperature (°F)</label>
+                        <input type="number" name="temperature" required step="0.1" min="90" max="110">
+                    </div>
+                    <div class="form-group">
+                        <label>Respiratory Rate</label>
+                        <input type="number" name="respiratory_rate" min="0" max="60">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Pain Level (0-10)</label>
+                    <input type="number" name="pain_level" min="0" max="10">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 16px;">
+                    🤖 Save Vitals (AI will analyze)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Upload Test Modal -->
+    <div class="modal" id="uploadTestModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🧪 Upload Test Result</h2>
+                <button class="close-modal" onclick="closeModal('uploadTestModal')">&times;</button>
+            </div>
+            <form id="uploadTestForm">
+                <div class="form-group">
+                    <label>Test Type</label>
+                    <select name="test_type" required>
+                        <option value="">Select Type</option>
+                        <option value="X-ray">X-ray</option>
+                        <option value="CT Scan">CT Scan</option>
+                        <option value="MRI">MRI</option>
+                        <option value="Blood Test">Blood Test</option>
+                        <option value="ECG">ECG</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Test Name</label>
+                    <input type="text" name="test_name" required placeholder="e.g., Chest X-ray">
+                </div>
+                <div class="form-group">
+                    <label>Upload File</label>
+                    <input type="file" name="file" required accept="image/*,.pdf">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 16px;">
+                    🤖 Upload & AI Analyze
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 🆕 LEARNING METRICS MODAL -->
+    <div class="modal" id="metricsModal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h2>📊 AI Learning Metrics</h2>
+                <button class="close-modal" onclick="closeModal('metricsModal')">&times;</button>
+            </div>
+            <div class="metrics-grid" id="metricsGrid">
+                <div class="metric-card improving">
+                    <div class="metric-title">Overall AI Accuracy</div>
+                    <div class="metric-value">87%</div>
+                    <div class="metric-change">+5% this month ↗</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">Sepsis Detection</div>
+                    <div class="metric-value">91%</div>
+                    <div class="metric-change">+3% improvement</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">Cardiac Events</div>
+                    <div class="metric-value">89%</div>
+                    <div class="metric-change">Stable</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-title">Autonomous Actions</div>
+                    <div class="metric-value" id="autonomousActionsCount">0</div>
+                    <div class="metric-change">Today</div>
+                </div>
+            </div>
+            <div style="margin-top: 30px;">
+                <h3>🧠 Model Improvements Over Time</h3>
+                <div class="chart-container">
+                    <canvas id="learningChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 💊 ADD MEDICINE MODAL -->
+    <div class="modal" id="addMedicineModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💊 Add Medicine Schedule</h2>
+                <button class="close-modal" onclick="document.getElementById('addMedicineModal').style.display='none'">&times;</button>
+            </div>
+            <form id="addMedicineForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Patient *</label>
+                        <select name="patient_id" id="medicinePatientSelect" required>
+                            <option value="">Select Patient</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Medicine Name *</label>
+                        <input type="text" name="medicine_name" required placeholder="e.g., Aspirin, Amoxicillin">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Dosage *</label>
+                        <input type="text" name="dosage" required placeholder="e.g., 500mg, 2 tablets">
+                    </div>
+                    <div class="form-group">
+                        <label>Frequency *</label>
+                        <select name="frequency" required>
+                            <option value="">Select Frequency</option>
+                            <option value="Once daily">Once daily</option>
+                            <option value="Twice daily">Twice daily</option>
+                            <option value="Thrice daily">Thrice daily</option>
+                            <option value="Every 4 hours">Every 4 hours</option>
+                            <option value="Every 6 hours">Every 6 hours</option>
+                            <option value="Every 8 hours">Every 8 hours</option>
+                            <option value="Every 12 hours">Every 12 hours</option>
+                            <option value="As needed">As needed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea name="notes" rows="2" placeholder="Additional notes (e.g., with food, before bed)"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px;">
+                    ✅ Add Medicine Schedule
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 💉 ADD IV DRIP MODAL -->
+    <div class="modal" id="addIVDripModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💉 Start IV Drip</h2>
+                <button class="close-modal" onclick="document.getElementById('addIVDripModal').style.display='none'">&times;</button>
+            </div>
+            <form id="addIVDripForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Patient *</label>
+                        <select name="patient_id" id="ivDripPatientSelect" required>
+                            <option value="">Select Patient</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>IV Type *</label>
+                        <select name="iv_type" required>
+                            <option value="">Select Type</option>
+                            <option value="Normal Saline">Normal Saline (NS)</option>
+                            <option value="Dextrose">Dextrose 5% (D5W)</option>
+                            <option value="Lactated Ringer">Lactated Ringer (LR)</option>
+                            <option value="Blood">Blood Transfusion</option>
+                            <option value="Medication">Medication Drip</option>
+                            <option value="Nutrition">Nutrition (TPN)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Volume (mL) *</label>
+                        <input type="number" name="volume" required min="100" placeholder="e.g., 500">
+                    </div>
+                    <div class="form-group">
+                        <label>Drip Rate (mL/hour) *</label>
+                        <input type="number" name="drip_rate" required min="1" placeholder="e.g., 125">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Start Time *</label>
+                    <input type="datetime-local" name="start_time" required>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <textarea name="notes" rows="2" placeholder="Any special instructions..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px;">
+                    ✅ Start IV Drip
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentPatientId = null;
+        let socket = null;
+        let vitalsChart = null;
+        let learningChart = null;
+        let isVoiceListening = false;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            loadUserInfo();
+            loadDashboardStats();
+            loadPatients();
+            loadAlerts();
+
+            initializeWebSocket();
+
+            // Show agent dashboard for admins
+            const role = sessionStorage.getItem('role');
+            if (role === 'admin') {
+                document.getElementById('agenticDashboard').style.display = 'block';
+            }
+        });
+
+        function initializeWebSocket() {
+            socket = io();
+
+            socket.on('connect', () => {
+                console.log('🔌 Connected to server');
+            });
+
+            socket.on('new_patient', (data) => {
+                console.log('👤 New patient:', data);
+                loadPatients();
+                loadDashboardStats();
+                showNotification(`New patient admitted: ${data.name}`, 'success');
+            });
+
+            socket.on('vitals_update', (data) => {
+                loadPatients();
+                loadAlerts();
+                if (currentPatientId) {
+                    showPatientDetails(currentPatientId);
+                }
+            });
+
+            socket.on('code_blue_alert', (data) => {
+                playAlert();
+                showNotification('🚨 CODE BLUE ALERT: Patient at risk of cardiac arrest!', 'critical');
+                loadAlerts();
+            });
+
+            socket.on('stroke_alert', (data) => {
+                playAlert();
+                showNotification('🧠 STROKE ALERT: Immediate intervention required!', 'critical');
+                loadAlerts();
+            });
+
+            socket.on('sepsis_alert', (data) => {
+                playAlert();
+                showNotification('🦠 SEPSIS ALERT: Protocol activated!', 'critical');
+                loadAlerts();
+            });
+
+            // 🆕 AGENTIC AI EVENTS
+            socket.on('protocol_activated', (data) => {
+                console.log('🤖 Protocol activated:', data);
+                showNotification(`🤖 ${data.protocol} activated automatically!`, 'success');
+                loadAlerts();
+                highlightAgent('agent-treatment');
+            });
+
+            socket.on('agent_action', (data) => {
+                console.log('🤖 Agent action:', data);
+                updateAgentCard(data.agent, data.action);
+                if (currentPatientId === data.patient_id) {
+
+                }
+            });
+
+            socket.on('grouped_alert', (data) => {
+                console.log('📊 Grouped alert:', data);
+                loadAlerts();
+                showNotification(`Smart alert: ${data.type} pattern detected`, 'info');
+            });
+
+            socket.on('prediction_update', (data) => {
+                if (currentPatientId === data.patient_id) {
+                    setTimeout(() => showPatientDetails(data.patient_id), 3000);
+                }
+            });
+            // Add this with other socket.on listeners in initializeWebSocket():
+            socket.on('discharge_summary_ready', (data) => {
+                console.log('Discharge summary ready:', data);
+                showNotification('Discharge summary generated successfully!', 'success');
+
+                // Add this with other socket.on listeners
+            socket.on('discharge_summary_ready', (data) => {
+            console.log('Discharge summary ready for patient:', data.patient_id);
+            showNotification('✅ Discharge summary generated successfully!', 'success');
+    
+    // If we're viewing this patient, reload the summary
+        if (currentPatientId === data.patient_id) {
+            loadDischargeSummary(data.patient_id);
+        }
+    });
+
+    
+    // If we're viewing this patient, refresh the summary
+                if (currentPatientId === data.patient_id) {
+                loadDischargeSummary(data.patient_id);
+            }
+        });
+
+        }
+
+        function playAlert() {
+            const audio = document.getElementById('alertSound');
+            audio.play().catch(e => console.log('Audio play failed:', e));
+        }
+
+        function showNotification(message, type = 'info') {
+            // Create toast notification
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 20px;">${type === 'critical' ? '🚨' : type === 'success' ? '✅' : 'ℹ️'}</span>
+                    <div>${message}</div>
+                </div>
+            `;
+            toast.style.cssText = `
+                position: fixed;
+                bottom: 100px;
+                right: 30px;
+                background: white;
+                padding: 15px 20px;
+                border-radius: 10px;
+                box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                z-index: 10001;
+                animation: slideInRight 0.3s ease-out;
+                max-width: 400px;
+                border-left: 4px solid ${type === 'critical' ? '#e74c3c' : type === 'success' ? '#27ae60' : '#3498db'};
+            `;
+
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideOutRight 0.3s ease-out';
+                setTimeout(() => toast.remove(), 300);
+            }, 5000);
+        }
+
+        function loadUserInfo() {
+            const fullName = sessionStorage.getItem('full_name') || 'User';
+            const role = sessionStorage.getItem('role') || 'user';
+
+            document.getElementById('userName').textContent = fullName;
+            document.getElementById('userRole').textContent = role.toUpperCase();
+            document.getElementById('userAvatar').textContent = fullName[0].toUpperCase();
+            
+            // Show/hide nurse-only features based on role
+            if (role === 'nurse') {
+                document.getElementById('medicinesSectionContainer').style.display = '';
+                document.getElementById('ivDripsSectionContainer').style.display = '';
+                document.getElementById('vitalsScheduleSectionContainer').style.display = '';
+            }
+        }
+
+        function loadDashboardStats() {
+            fetch('/api/dashboard/stats', { credentials: 'include' })
+                .then(r => r.json())
+                .then(data => {
+                    const role = sessionStorage.getItem('role');
+                    let statsHTML = `
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>${data.total_patients || 0}</h3>
+                                <p>Total Patients</p>
+                            </div>
+                            <div class="stat-icon blue">👥</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>${data.critical_patients || 0}</h3>
+                                <p>Critical Patients</p>
+                            </div>
+                            <div class="stat-icon red pulse">🚨</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>${data.high_risk_patients || 0}</h3>
+                                <p>High Risk</p>
+                            </div>
+                            <div class="stat-icon orange">⚠️</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-info">
+                                <h3>${data.pending_alerts || 0}</h3>
+                                <p>Pending Alerts</p>
+                            </div>
+                            <div class="stat-icon green">🔔</div>
+                        </div>
+                    `;
+
+                    if (role === 'admin' && data.autonomous_actions_today !== undefined) {
+                        statsHTML += `
+                            <div class="stat-card">
+                                <div class="stat-info">
+                                    <h3>${data.autonomous_actions_today || 0}</h3>
+                                    <p>🤖 AI Actions Today</p>
+                                </div>
+                                <div class="stat-icon blue">🤖</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-info">
+                                    <h3>${data.active_protocols || 0}</h3>
+                                    <p>Active Protocols</p>
+                                </div>
+                                <div class="stat-icon orange">💊</div>
+                            </div>
+                        `;
+
+                        if (data.autonomous_actions_today) {
+                            document.getElementById('autonomousActionsCount').textContent = data.autonomous_actions_today;
+                        }
+                    }
+
+                    document.getElementById('statsGrid').innerHTML = statsHTML;
+                });
+        }
+
+        function loadPatients() {
+            fetch('/api/patients', { credentials: 'include' })
+                .then(r => {
+                    if (!r.ok) {
+                        if (r.status === 401) window.location.href = '/login';
+                        throw new Error(`HTTP ${r.status}`);
+                    }
+                    return r.json();
+                })
+                .then(patients => {
+                    const container = document.getElementById('patientsList');
+                    if (patients.length === 0) {
+                        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🏥</div><p>No patients found</p></div>';
+                        return;
+                    }
+
+                    container.innerHTML = patients.map(p => `
+                        <div class="patient-item ${p.risk_level}" onclick="showPatientDetails(${p.id})">
+                            <div class="patient-header">
+                                <span class="patient-name">${p.name}</span>
+                                <span class="risk-badge ${p.risk_level}">${p.risk_level}</span>
+                            </div>
+                            <div class="patient-details">
+                                <div>👤 Age: ${p.age || 'N/A'} | ${p.gender || 'N/A'}</div>
+                                <div>🏥 Department: ${p.department || 'N/A'}</div>
+                                <div>👨‍⚕️ Doctor: ${p.doctor_name || 'Unassigned'}</div>
+                                <div>🛏️ Bed: ${p.bed_number || 'Not assigned'}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        function loadAlerts() {
+            fetch('/api/alerts', { credentials: 'include' })
+                .then(r => r.json())
+                .then(alerts => {
+                    const container = document.getElementById('alertsList');
+                    document.getElementById('alertCount').textContent = alerts.length;
+
+                    if (alerts.length === 0) {
+                        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✅</div><p>No pending alerts</p></div>';
+                        return;
+                    }
+
+                    // Group alerts by patient
+                    const groupedByPatient = {};
+                    alerts.forEach(alert => {
+                        const patientId = alert.patient_id || 'system';
+                        const patientName = alert.patient_name || 'System';
+
+                        if (!groupedByPatient[patientId]) {
+                            groupedByPatient[patientId] = {
+                                name: patientName,
+                                alerts: [],
+                                priority: 'low'
+                            };
+                        }
+
+                        groupedByPatient[patientId].alerts.push(alert);
+
+                        // Track highest priority
+                        const priorityOrder = { critical: 0, high: 1, medium: 2, low: 3 };
+                        if (priorityOrder[alert.priority] < priorityOrder[groupedByPatient[patientId].priority]) {
+                            groupedByPatient[patientId].priority = alert.priority;
+                        }
+                    });
+
+                    // Generate HTML with clickable patient names
+                    let html = '';
+
+                    // Sort by priority
+                    const sorted = Object.entries(groupedByPatient).sort((a, b) => {
+                        const priorityOrder = { critical: 0, high: 1, medium: 2, low: 3 };
+                        return priorityOrder[a[1].priority] - priorityOrder[b[1].priority];
+                    });
+
+                    for (const [patientId, group] of sorted) {
+                        const alertCount = group.alerts.length;
+                        const riskIcon = {
+                            critical: '🚨',
+                            high: '⚠️',
+                            medium: '⏱️',
+                            low: 'ℹ️'
+                        }[group.priority] || 'ℹ️';
+
+                        html += `
+                            <div class="patient-alert-card ${group.priority}" onclick="showPatientAlertsModal(${patientId}, '${group.name.replace(/'/g, "\\'")}')">
+                                <div class="patient-alert-icon">${riskIcon}</div>
+                                <div class="patient-alert-main">
+                                    <div class="patient-alert-name">${group.name}</div>
+                                    <div class="patient-alert-count">${alertCount} pending alert${alertCount !== 1 ? 's' : ''}</div>
+                                </div>
+                                <div class="patient-alert-arrow">→</div>
+                            </div>
+                        `;
+                    }
+
+                    container.innerHTML = html;
+                });
+        }
+
+        function showPatientAlertsModal(patientId, patientName) {
+            fetch('/api/alerts', { credentials: 'include' })
+                .then(r => r.json())
+                .then(alerts => {
+                    const patientAlerts = alerts.filter(a => a.patient_id === patientId);
+
+                    let alertsHTML = patientAlerts.map(alert => `
+                        <div class="alert-detail-item ${alert.priority}">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                <div style="flex: 1;">
+                                    <strong style="font-size: 14px; color: #333;">${alert.alert_type.replace(/_/g, ' ').toUpperCase()}</strong>
+                                    <span class="risk-badge ${alert.priority}" style="margin-left: 10px;">${alert.priority.toUpperCase()}</span>
+                                </div>
+                            </div>
+                            
+                            <div style="margin: 12px 0; padding: 12px; background: #f9f9f9; border-radius: 6px; white-space: pre-wrap; line-height: 1.5; font-size: 13px; color: #555;">
+                                ${alert.message}
+                            </div>
+                            
+                            ${alert.alert_type === 'ai_prediction' || alert.alert_type === 'grouped_sepsis' || alert.priority === 'critical' ? `
+                                <div class="protocol-actions">
+                                    <button class="protocol-btn sepsis" onclick="activateSepsisProtocolFromAlert(${patientId})">
+                                        🤖 Activate Protocol
+                                    </button>
+                                </div>
+                            ` : ''}
+                            
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e0e0e0;">
+                                <div style="font-size: 11px; color: #999;">
+                                    ${new Date(alert.created_at).toLocaleTimeString()} - ${new Date(alert.created_at).toLocaleDateString()}
+                                </div>
+                                <button class="btn btn-success" style="padding: 6px 16px; font-size: 12px;" 
+                                        onclick="acknowledgeAlert(${alert.id}); setTimeout(() => showPatientAlertsModal(${patientId}, '${patientName.replace(/'/g, "\\'")}'), 500);">
+                                    ✓ Acknowledge
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    // Create modal
+                    const modalHTML = `
+                        <div class="modal active" id="patientAlertsModal">
+                            <div class="modal-content" style="max-width: 700px;">
+                                <div class="modal-header">
+                                    <h2>${patientName} - Alerts (${patientAlerts.length})</h2>
+                                    <button class="close-modal" onclick="closeModal('patientAlertsModal')">&times;</button>
+                                </div>
+                                
+                                <div style="max-height: 500px; overflow-y: auto;">
+                                    ${alertsHTML}
+                                </div>
+                                
+                                <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #e0e0e0; display: flex; gap: 10px;">
+                                    <button class="btn btn-success" onclick="acknowledgeAllAlerts(${patientId}); setTimeout(() => loadAlerts(), 1000);" style="flex: 1;">
+                                        ✓ Acknowledge All
+                                    </button>
+                                    <button class="btn btn-primary" onclick="showPatientDetails(${patientId}); closeModal('patientAlertsModal');" style="flex: 1;">
+                                        👁️ View Patient
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+
+                    // Remove old modal if exists
+                    const oldModal = document.getElementById('patientAlertsModal');
+                    if (oldModal) oldModal.remove();
+
+                    // Add new modal
+                    document.body.insertAdjacentHTML('beforeend', modalHTML);
+                });
+        }
+
+        function acknowledgeAllAlerts(patientId) {
+            fetch('/api/alerts', { credentials: 'include' })
+                .then(r => r.json())
+                .then(alerts => {
+                    const patientAlerts = alerts.filter(a => a.patient_id === patientId && a.acknowledged === 0);
+
+                    Promise.all(patientAlerts.map(alert =>
+                        fetch(`/api/alerts/${alert.id}/acknowledge`, {
+                            method: 'POST',
+                            credentials: 'include'
+                        })
+                    )).then(() => {
+                        showNotification(`✓ All ${patientAlerts.length} alerts acknowledged`, 'success');
+                        closeModal('patientAlertsModal');
+                        loadAlerts();
+                    });
+                });
+        }
+
+        function acknowledgeAlert(alertId) {
+            fetch(`/api/alerts/${alertId}/acknowledge`, {
+                method: 'POST',
+                credentials: 'include'
+            })
+                .then(r => r.json())
+                .then(() => {
+                    loadAlerts();
+                    loadDashboardStats();
+                });
+        }
+
+        // 🆕 AGENT FUNCTIONS
+        function loadAgentActions() {
+            fetch('/api/agent-actions', { credentials: 'include' })
+                .then(r => r.json())
+                .then(actions => {
+                    // Update agent cards with action counts
+                    const agentCounts = {};
+                    actions.forEach(action => {
+                        const agentName = action.agent_name;
+                        agentCounts[agentName] = (agentCounts[agentName] || 0) + 1;
+                    });
+
+                    Object.keys(agentCounts).forEach(agentName => {
+                        const agentId = `agent-${agentName.toLowerCase().replace('agent', '')}`;
+                        const card = document.getElementById(agentId);
+                        if (card) {
+                            const actionsDiv = card.querySelector('.agent-actions');
+                            if (actionsDiv) {
+                                actionsDiv.textContent = `${agentCounts[agentName]} actions today`;
+                            }
+                        }
+                    });
+                });
+        }
+
+        function loadAgentActionsForPatient(patientId) {
+            fetch(`/api/agent-actions`, { credentials: 'include' })
+                .then(r => r.json())
+                .then(actions => {
+                    const patientActions = actions.filter(a => a.patient_id === patientId);
+                    const container = document.getElementById('agentActionLog');
+
+                    if (patientActions.length === 0) {
+                        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🤖</div><p>No agent actions recorded yet</p></div>';
+                        return;
+                    }
+
+                    container.innerHTML = patientActions.map(action => `
+                        <div class="action-item ${action.auto_executed ? 'auto' : ''}">
+                            <div><strong>${action.agent_name}</strong> ${action.auto_executed ? '(Autonomous)' : '(Manual)'}</div>
+                            <div>${action.action_description}</div>
+                            <div class="action-timestamp">${new Date(action.created_at).toLocaleString()}</div>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        function highlightAgent(agentId) {
+            const card = document.getElementById(agentId);
+            if (card) {
+                card.classList.add('active');
+                setTimeout(() => card.classList.remove('active'), 3000);
+            }
+        }
+
+        function updateAgentCard(agentName, actionDesc) {
+            const agentId = `agent-${agentName.toLowerCase().replace('agent', '')}`;
+            const card = document.getElementById(agentId);
+            if (card) {
+                highlightAgent(agentId);
+                const statusDiv = card.querySelector('.agent-status');
+                if (statusDiv) {
+                    statusDiv.textContent = actionDesc.substring(0, 30) + '...';
+                    setTimeout(() => statusDiv.textContent = 'Ready', 5000);
+                }
+            }
+        }
+
+        function toggleAgentDashboard() {
+            const dashboard = document.getElementById('agenticDashboard');
+            const toggleText = document.getElementById('toggleAgentText');
+            const agentGrid = document.querySelector('.agent-grid');
+
+            if (agentGrid.style.display === 'none') {
+                agentGrid.style.display = 'grid';
+                toggleText.textContent = 'Hide';
+            } else {
+                agentGrid.style.display = 'none';
+                toggleText.textContent = 'Show';
+            }
+        }
+
+        // 🆕 PROTOCOL ACTIVATION
+        function activateSepsisProtocol() {
+            if (!currentPatientId) return;
+
+            if (!confirm('Activate autonomous sepsis protocol? AI will start treatment immediately.')) return;
+
+            showNotification('🤖 Activating sepsis protocol...', 'info');
+
+            fetch('/api/protocols/activate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({
+                    patient_id: currentPatientId,
+                    protocol_type: 'sepsis'
+                })
+            })
+                .then(r => r.json())
+                .then(result => {
+                    if (result.success) {
+                        showNotification('✅ Sepsis protocol activated! AI performed ' + result.auto_actions + ' autonomous actions.', 'success');
+                        loadAlerts();
+                        showPatientDetails(currentPatientId);
+                    }
+                });
+        }
+
+        function activateSepsisProtocolFromAlert(patientId) {
+            currentPatientId = patientId;
+            activateSepsisProtocol();
+        }
+
+        // 🆕 VOICE COMMAND SYSTEM
+        function toggleVoiceCommand() {
+            const btn = document.getElementById('voiceBtn');
+
+            if (isVoiceListening) {
+                stopVoiceCommand();
+            } else {
+                startVoiceCommand();
+            }
+        }
+
+        function startVoiceCommand() {
+            const btn = document.getElementById('voiceBtn');
+            btn.classList.add('listening');
+            btn.textContent = '🎙️';
+            isVoiceListening = true;
+
+            // Try to use Web Speech API
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                const recognition = new SpeechRecognition();
+
+                recognition.onresult = function (event) {
+                    const command = event.results[0][0].transcript.toLowerCase();
+                    console.log('Voice command:', command);
+                    processVoiceCommand(command);
+                };
+
+                recognition.onerror = function (event) {
+                    console.error('Speech recognition error:', event.error);
+                    showNotification('Voice command failed. Try typing instead.', 'info');
+                    stopVoiceCommand();
+                };
+
+                recognition.onend = function () {
+                    stopVoiceCommand();
+                };
+
+                recognition.start();
+            } else {
+                // Fallback: Show text input
+                const command = prompt('Enter voice command:\n\nExamples:\n- "show critical patients"\n- "order labs for room 302"\n- "patient status room ICU-5"');
+                if (command) {
+                    processVoiceCommand(command);
+                }
+                stopVoiceCommand();
+            }
+        }
+
+        function stopVoiceCommand() {
+            const btn = document.getElementById('voiceBtn');
+            btn.classList.remove('listening');
+            btn.textContent = '🎤';
+            isVoiceListening = false;
+        }
+
+        function processVoiceCommand(command) {
+            showNotification(`Processing: "${command}"`, 'info');
+
+            fetch('/api/voice-command', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({ command: command })
+            })
+                .then(r => r.json())
+                .then(result => {
+                    if (result.success) {
+                        showNotification(result.response, 'success');
+
+                        // If we got patient data, display it
+                        if (result.data && result.data.length > 0) {
+                            // Could open a modal or highlight patients
+                            console.log('Voice command result:', result.data);
+                        }
+                    } else {
+                        showNotification('Command not recognized. Try: "show critical patients"', 'info');
+                    }
+                });
+        }
+
+        function showPatientDetails(patientId) {
+            currentPatientId = patientId;
+            fetch(`/api/patients/${patientId}`, { credentials: 'include' })
+                .then(r => r.json())
+                .then(patient => {
+                    document.getElementById('patientDetailsName').textContent = patient.name;
+
+                    // Overview tab
+                    let dischargeRequestsHTML = '';
+                    if (patient.discharge_requests && patient.discharge_requests.length > 0) {
+                        dischargeRequestsHTML = `
+                            <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                                <h4>📋 Pending Discharge Requests</h4>
+                                ${patient.discharge_requests.map(req => `
+                                    <div style="margin-top: 10px;">
+                                        <p><strong>Reason:</strong> ${req.reason}</p>
+                                        <p><strong>Requested:</strong> ${new Date(req.created_at).toLocaleString()}</p>
+                                        ${sessionStorage.getItem('role') === 'doctor' ? `
+                                            <button class="btn btn-success" onclick="approveDischarge(${req.id})" style="margin-top: 10px;">
+                                                ✅ Approve Discharge
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+
+                    document.getElementById('patientOverview').innerHTML = `
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <div>
+                                <h3 style="margin-bottom: 15px;">Patient Information</h3>
+                                <p><strong>Age:</strong> ${patient.age || 'N/A'}</p>
+                                <p><strong>Gender:</strong> ${patient.gender || 'N/A'}</p>
+                                <p><strong>Blood Group:</strong> ${patient.blood_group || 'N/A'}</p>
+                                <p><strong>Phone:</strong> ${patient.phone || 'N/A'}</p>
+                                <p><strong>Emergency Contact:</strong> ${patient.emergency_contact || 'N/A'}</p>
+                            </div>
+                            <div>
+                                <h3 style="margin-bottom: 15px;">Medical Details</h3>
+                                <p><strong>Department:</strong> ${patient.department || 'N/A'}</p>
+                                <p><strong>Doctor:</strong> ${patient.doctor_name || 'Unassigned'}</p>
+                                <p><strong>Bed:</strong> ${patient.bed_number || 'Not assigned'}</p>
+                                <p><strong>Risk Level:</strong> <span class="risk-badge ${patient.risk_level}">${patient.risk_level}</span></p>
+                                <p><strong>Admission:</strong> ${new Date(patient.admission_date).toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <div style="margin-top: 20px;">
+                            <h3 style="margin-bottom: 15px;">Clinical Information</h3>
+                            <p><strong>Symptoms:</strong> ${patient.symptoms || 'None'}</p>
+                            <p><strong>Medical History:</strong> ${patient.medical_history || 'None'}</p>
+                            <p><strong>Allergies:</strong> ${patient.allergies || 'None'}</p>
+                            <p><strong>Chronic Conditions:</strong> ${patient.chronic_conditions || 'None'}</p>
+                        </div>
+                        ${dischargeRequestsHTML}
+                    `;
+
+                    // Vitals tab
+                    if (patient.vitals && patient.vitals.length > 0) {
+                        const latestVitals = patient.vitals[0];
+                        document.getElementById('vitalsHistory').innerHTML = `
+                            <h3>Latest Vitals</h3>
+                            <div class="vitals-grid">
+                                <div class="vital-box">
+                                    <div class="vital-label">Heart Rate</div>
+                                    <div class="vital-value">${latestVitals.heart_rate || '--'}</div>
+                                    <div class="vital-unit">bpm</div>
+                                </div>
+                                <div class="vital-box">
+                                    <div class="vital-label">Oxygen Saturation</div>
+                                    <div class="vital-value">${latestVitals.oxygen_saturation || '--'}</div>
+                                    <div class="vital-unit">%</div>
+                                </div>
+                                <div class="vital-box">
+                                    <div class="vital-label">Blood Pressure</div>
+                                    <div class="vital-value">${latestVitals.blood_pressure_sys || '--'}/${latestVitals.blood_pressure_dia || '--'}</div>
+                                    <div class="vital-unit">mmHg</div>
+                                </div>
+                                <div class="vital-box">
+                                    <div class="vital-label">Temperature</div>
+                                    <div class="vital-value">${latestVitals.temperature || '--'}</div>
+                                    <div class="vital-unit">°F</div>
+                                </div>
+                            </div>
+                            <h3 style="margin-top: 30px;">Vitals History</h3>
+                            ${patient.vitals.map(v => `
+                                <div style="padding: 15px; background: #f9f9f9; border-radius: 8px; margin-bottom: 10px;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                        <strong>${new Date(v.recorded_at).toLocaleString()}</strong>
+                                    </div>
+                                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; font-size: 14px;">
+                                        <div>HR: <strong>${v.heart_rate}</strong> bpm</div>
+                                        <div>SpO2: <strong>${v.oxygen_saturation}</strong>%</div>
+                                        <div>BP: <strong>${v.blood_pressure_sys}/${v.blood_pressure_dia}</strong></div>
+                                        <div>Temp: <strong>${v.temperature}</strong>°F</div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        `;
+
+                        setTimeout(() => createVitalsChart(patient.vitals), 100);
+                    } else {
+                        document.getElementById('vitalsHistory').innerHTML = '<div class="empty-state"><div class="empty-state-icon">📊</div><p>No vitals recorded yet</p></div>';
+                    }
+
+                    // Predictions tab - Enhanced with AI/Rule separation
+                    if (patient.predictions && patient.predictions.length > 0) {
+                        const aiPredictions = patient.predictions.filter(p => p.prediction_type === 'ai_gemini');
+                        const rulePredictions = patient.predictions.filter(p => p.prediction_type !== 'ai_gemini' && p.prediction_type !== 'ai_assessment');
+
+                        let html = '';
+
+                        if (aiPredictions.length > 0) {
+                            html += '<h3 style="color: #667eea; margin-bottom: 15px;">🤖 AI-Powered Predictions</h3>';
+                            html += aiPredictions.map(pred => `
+                                <div class="prediction-card ai">
+                                    <div class="prediction-header">
+                                        🤖 ${pred.disease_name}
+                                    </div>
+                                    <div style="margin: 10px 0;">
+                                        <strong>Risk Probability:</strong> ${(pred.probability * 100).toFixed(1)}%
+                                        <div class="probability-bar">
+                                            <div class="probability-fill" style="width: ${pred.probability * 100}%"></div>
+                                        </div>
+                                    </div>
+                                    <div style="margin: 10px 0;">
+                                        <strong>Expected Onset:</strong> ${pred.time_to_onset ? (pred.time_to_onset === 'unknown' ? 'Needs more data' : pred.time_to_onset) : 'Needs more data'}
+                                    </div>
+                                    <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 8px; white-space: pre-wrap; line-height: 1.6;">
+                                        ${pred.recommendations}
+                                    </div>
+                                    <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                                        Generated: ${new Date(pred.created_at).toLocaleString()}
+                                    </div>
+                                </div>
+                            `).join('');
+                        }
+
+                        if (rulePredictions.length > 0) {
+                            html += '<h3 style="color: #f39c12; margin-top: 30px; margin-bottom: 15px;">⚡ Rule-Based Predictions</h3>';
+                            html += rulePredictions.map(pred => `
+                                <div class="prediction-card">
+                                    <div class="prediction-header">
+                                        ⚡ ${pred.disease_name}
+                                    </div>
+                                    <div>
+                                        <strong>Probability:</strong> ${(pred.probability * 100).toFixed(1)}%
+                                        <div class="probability-bar">
+                                            <div class="probability-fill" style="width: ${pred.probability * 100}%"></div>
+                                        </div>
+                                    </div>
+                                    <div style="margin-top: 10px;">
+                                        <strong>Time to Onset:</strong> ${pred.time_to_onset}
+                                    </div>
+                                    <div style="margin-top: 10px; white-space: pre-wrap;">
+                                        ${pred.recommendations}
+                                    </div>
+                                </div>
+                            `).join('');
+                        }
+
+                        html += `
+                            <button class="btn btn-primary" onclick="runAIPrediction(${patient.id})" 
+                                    style="width: 100%; margin-top: 20px; padding: 15px;">
+                                🤖 Refresh AI Prediction Analysis
+                            </button>
+                        `;
+
+                        document.getElementById('predictionsContent').innerHTML = html;
+                    } else {
+                        document.getElementById('predictionsContent').innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-state-icon">🤖</div>
+                                <p>No predictions generated yet</p>
+                                <button class="btn btn-primary" onclick="runAIPrediction(${patient.id})" 
+                                        style="margin-top: 20px; padding: 12px 30px;">
+                                    🤖 Generate AI Predictions
+                                </button>
+                            </div>
+                        `;
+                    }
+
+                    // Tests tab
+                    if (patient.tests && patient.tests.length > 0) {
+                        document.getElementById('testsContent').innerHTML = patient.tests.map(test => `
+                            <div style="padding: 15px; background: #f9f9f9; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid ${test.status === 'completed' ? '#27ae60' : '#f39c12'};">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <strong>${test.test_name || 'Unknown Test'}</strong>
+                                    <span style="padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; background: ${test.urgency === 'STAT' ? '#e74c3c' : test.urgency === 'urgent' ? '#f39c12' : '#3498db'}; color: white;">
+                                        ${test.urgency || 'routine'}
+                                    </span>
+                                </div>
+                                <div style="font-size: 14px;">
+                                    <div><strong>Status:</strong> ${test.status || 'pending'}</div>
+                                    <div><strong>Type:</strong> ${test.test_type || 'N/A'}</div>
+                                    ${test.ai_analysis ? `<div style="margin-top: 10px; padding: 10px; background: #e3f2fd; border-radius: 5px;"><strong>🤖 AI Analysis:</strong><br>${test.ai_analysis.substring(0, 500)}...</div>` : ''}
+                                    <div style="margin-top: 10px; font-size: 12px; color: #666;">
+                                        Ordered: ${test.ordered_at ? new Date(test.ordered_at).toLocaleString() : 'Unknown'}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('');
+                    } else {
+                        document.getElementById('testsContent').innerHTML = '<div class="empty-state"><div class="empty-state-icon">🧪</div><p>No tests ordered</p></div>';
+                    }
+
+                    // Billing tab
+                    if (patient.billing && patient.billing.length > 0) {
+                        document.getElementById('billingContent').innerHTML = `
+                            <div style="margin-bottom: 20px; padding: 15px; background: #e8f5e9; border-radius: 8px;">
+                                <h3>Total Bill: $${patient.total_bill.toFixed(2)}</h3>
+                            </div>
+                            <table class="billing-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Item Type</th>
+                                        <th>Description</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${patient.billing.map(bill => `
+                                        <tr class="${bill.is_suspicious ? 'suspicious' : ''}">
+                                            <td>${new Date(bill.created_at).toLocaleDateString()}</td>
+                                            <td>${bill.item_type}</td>
+                                            <td>${bill.description}</td>
+                                            <td>$${bill.amount.toFixed(2)}</td>
+                                            <td>${bill.is_suspicious ? '⚠️ Flagged' : '✅'}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        `;
+                    } else {
+                        document.getElementById('billingContent').innerHTML = '<div class="empty-state"><div class="empty-state-icon">💰</div><p>No billing records</p></div>';
+                    }
+
+                    // AI Chat tab
+                    document.getElementById('chatMessages').innerHTML = '<div class="empty-state"><div class="empty-state-icon">🤖</div><p>Start a conversation with AI assistant</p></div>';
+
+
+                    // Show discharge button only for doctors
+                    const role = sessionStorage.getItem('role');
+                    document.getElementById('dischargeBtn').style.display = role === 'doctor' ? 'inline-block' : 'none';
+                    if (patient.status === 'discharged') {
+                        setTimeout(() => {
+                        loadDischargeSummary(patientId);
+                    }, 500);
+}
+                    document.getElementById('patientDetailsModal').classList.add('active');
+
+                    if (patient.status === 'discharged') {
+    // Hide the discharge button
+    const dischargeBtn = document.getElementById('dischargeBtn');
+    if (dischargeBtn) {
+        dischargeBtn.style.display = 'none';
+    }
+    
+    // Optionally auto-switch to discharge summary tab after a delay
+    setTimeout(() => {
+        const summaryTab = Array.from(document.querySelectorAll('.tab')).find(tab => 
+            tab.textContent.includes('Discharge Summary')
+        );
+            if (summaryTab) {
+                summaryTab.click();
+            }
+            }, 500);
+            }
+            });
+        }
+
+        function createVitalsChart(vitals) {
+            const ctx = document.getElementById('vitalsChart');
+            if (!ctx) return;
+
+            if (vitalsChart) {
+                vitalsChart.destroy();
+            }
+
+            const reversedVitals = [...vitals].reverse();
+
+            vitalsChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: reversedVitals.map(v => new Date(v.recorded_at).toLocaleTimeString()),
+                    datasets: [
+                        {
+                            label: 'Heart Rate',
+                            data: reversedVitals.map(v => v.heart_rate),
+                            borderColor: '#e74c3c',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'SpO2',
+                            data: reversedVitals.map(v => v.oxygen_saturation),
+                            borderColor: '#3498db',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'BP Systolic',
+                            data: reversedVitals.map(v => v.blood_pressure_sys),
+                            borderColor: '#f39c12',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+        }
+
+        function runAIPrediction(patientId) {
+            if (!confirm('Run comprehensive AI prediction analysis? This may take 5-10 seconds.')) {
+                return;
+            }
+
+            showNotification('🤖 AI analyzing patient data...', 'info');
+
+            fetch(`/api/patients/${patientId}/predict`, {
+                method: 'POST',
+                credentials: 'include'
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('✅ AI prediction started! Results will appear shortly.', 'success');
+
+                        setTimeout(() => {
+                            showPatientDetails(patientId);
+                        }, 8000);
+                    }
+                });
+        }
+
+        function showRecordVitalsModal() {
+            document.getElementById('recordVitalsModal').classList.add('active');
+        }
+
+        function showUploadTestModal() {
+            document.getElementById('uploadTestModal').classList.add('active');
+        }
+
+        function dischargePatient() {
+    if (!currentPatientId) {
+        showNotification('No patient selected', 'error');
+        return;
+    }
+    
+    if (!confirm('Are you sure you want to discharge this patient? A discharge summary will be generated automatically.')) {
+        return;
+    }
+    
+    showNotification('Processing discharge... Please wait...', 'info');
+    
+    fetch(`/api/patients/${currentPatientId}/discharge`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        credentials: 'include'
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            showNotification('Patient discharged successfully!', 'success');
+            
+            // Hide discharge button
+            const dischargeBtn = document.getElementById('dischargeBtn');
+            if (dischargeBtn) {
+                dischargeBtn.style.display = 'none';
+            }
+            
+            // Wait a moment then show discharge summary
+            setTimeout(() => {
+                // Switch to discharge summary tab
+                const tabs = document.querySelectorAll('.tab');
+                tabs.forEach(tab => {
+                    if (tab.textContent.includes('Discharge Summary')) {
+                        tab.click();
+                    }
+                });
+                
+                // Show notification
+                showNotification('Viewing discharge summary. You can download as PDF.', 'info');
+            }, 1000);
+            
+            // Refresh lists
+            loadPatients();
+            loadDashboardStats();
+        } else {
+            showNotification('Error: ' + (data.error || 'Unknown error'), 'error');
+        }
+    })
+    .catch(err => {
+        console.error('Discharge error:', err);
+        showNotification('Error discharging patient: ' + err.message, 'error');
+    });
+}
+
+
+        function sendAIMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML += `
+                <div class="chat-message user">
+                    <strong>You:</strong><br>${message}
+                </div>
+            `;
+
+            input.value = '';
+
+            fetch('/api/ai-chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify({
+                    patient_id: currentPatientId,
+                    message: message
+                })
+            })
+                .then(r => r.json())
+                .then(data => {
+                    chatMessages.innerHTML += `
+                    <div class="chat-message ai">
+                        <strong>🤖 AI Assistant:</strong><br>${data.response}
+                    </div>
+                `;
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                });
+        }
+
+        function switchTab(event, tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            // ADD THIS at the end of switchTab function:
+            if (tabName === 'dischargeSummary' && currentPatientId) {
+            loadDischargeSummary(currentPatientId);
+            }
+
+            if (tabName === 'dischargeSummary' && currentPatientId) {
+                loadDischargeSummary(currentPatientId);
+            }
+
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function logout() {
+            window.location.href = '/logout';
+        }
+
+        // Event Listeners
+        document.getElementById('addPatientBtn').addEventListener('click', () => {
+            openModal('addPatientModal');
+        });
+
+        document.getElementById('addPatientForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            fetch('/api/patients', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(data)
+            })
+                .then(r => r.json())
+                .then(result => {
+                    if (result.success) {
+                        showNotification(`✅ Patient admitted!\n🏥 Department: ${result.department}\n🎯 Triage: ${result.triage_level}\n🛏️ Bed: ${result.bed}`, 'success');
+                        closeModal('addPatientModal');
+                        e.target.reset();
+                        loadPatients();
+                        loadDashboardStats();
+                    }
+                });
+        });
+
+        document.getElementById('recordVitalsForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const data = Object.fromEntries(formData.entries());
+
+            Object.keys(data).forEach(key => {
+                data[key] = parseFloat(data[key]);
+            });
+
+            fetch(`/api/patients/${currentPatientId}/vitals`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include',
+                body: JSON.stringify(data)
+            })
+                .then(r => r.json())
+                .then(result => {
+                    if (result.success) {
+                        showNotification(`✅ Vitals recorded!\n⚠️ Risk Level: ${result.risk_level.toUpperCase()}\n🤖 AI agents analyzing...`, 'success');
+                        closeModal('recordVitalsModal');
+                        e.target.reset();
+                        showPatientDetails(currentPatientId);
+                        loadPatients();
+                        loadAlerts();
+                    }
+                });
+        });
+
+        document.getElementById('uploadTestForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            formData.append('patient_id', currentPatientId);
+
+            showNotification('🤖 Uploading and analyzing with AI...', 'info');
+
+            fetch(`/api/patients/${currentPatientId}/tests`, {
+                method: 'POST',
+                credentials: 'include',
+                body: formData
+            })
+                .then(r => r.json())
+                .then(result => {
+                    if (result.success) {
+                        showNotification('✅ Test uploaded! AI analysis complete. Predictions updating...', 'success');
+                        closeModal('uploadTestModal');
+                        e.target.reset();
+                        showPatientDetails(currentPatientId);
+                    }
+                });
+        });
+
+        document.getElementById('chatInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendAIMessage();
+            }
+        });
+
+        document.getElementById('searchPatient').addEventListener('input', function (e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const patientItems = document.querySelectorAll('.patient-item');
+
+            patientItems.forEach(item => {
+                const patientName = item.querySelector('.patient-name').textContent.toLowerCase();
+                item.style.display = patientName.includes(searchTerm) ? 'block' : 'none';
+            });
+        });
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function (e) {
+                if (e.target === this) {
+                    this.classList.remove('active');
+                }
+            });
+        });
+
+        // 🆕 APPROVE DISCHARGE FUNCTION
+        function approveDischarge(requestId) {
+            if (!confirm('Approve this discharge request?')) return;
+
+            fetch('/api/discharge-requests/' + requestId + '/approve', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'include'
+            })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showNotification('✅ Discharge approved! Patient can leave.', 'success');
+                        showPatientDetails(currentPatientId);
+                        loadPatients();
+                        loadDashboardStats();
+                    } else {
+                        showNotification('❌ Error approving discharge.', 'error');
+                    }
+                });
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(() => {
+            loadDashboardStats();
+            loadPatients();
+            loadAlerts();
+            loadAgentActions();
+        }, 30000);
+
+        // Load discharge summary when tab is clicked
+// Load discharge summary when tab is clicked
+// Load discharge summary when tab is clicked
+function loadDischargeSummary(patientId) {
+    console.log('Loading discharge summary for patient:', patientId);
+    const container = document.getElementById('dischargeSummaryContent');
+    
+    if (!patientId) {
+        container.innerHTML = `
+            <div class="no-summary">
+                <p style="color: #e74c3c;">No patient selected</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = `
+        <div class="loading-summary">
+            <div class="spinner"></div>
+            <p>Loading discharge summary...</p>
+        </div>
+    `;
+    
+    // Make API call with explicit patient ID
+    fetch(`/api/patients/${patientId}/discharge-summary`, {
+        credentials: 'include',
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(r => {
+        console.log('Response status:', r.status);
+        if (r.status === 404) {
+            container.innerHTML = `
+                <div class="no-summary">
+                    <div style="font-size: 48px; margin-bottom: 15px;">📄</div>
+                    <p><strong>No discharge summary available</strong></p>
+                    <p style="font-size: 14px; color: #666; margin-top: 10px;">
+                        This patient has not been discharged yet, or the discharge summary is still being generated.
+                    </p>
+                    ${document.getElementById('dischargeBtn').style.display !== 'none' ? 
+                        '<p style="font-size: 14px; color: #27ae60; margin-top: 15px;">Click the "Discharge" button to discharge and generate summary.</p>' : 
+                        '<p style="font-size: 14px; color: #f39c12; margin-top: 15px;">Summary generation in progress... Please wait.</p>'
+                    }
+                </div>
+            `;
+            return null;
+        }
+        if (!r.ok) {
+            throw new Error('Failed to fetch summary');
+        }
+        return r.json();
+    })
+    .then(summary => {
+        if (!summary) return;
+        
+        if (!summary.patient_id) {
+            console.log('No valid summary data');
+            container.innerHTML = `
+                <div class="no-summary">
+                    <p style="color: #e74c3c;">Invalid summary data received</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // Verify this is the correct patient's summary
+        if (summary.patient_id != patientId) {
+            console.warn('Patient ID mismatch!', summary.patient_id, 'vs', patientId);
+            container.innerHTML = `
+                <div class="no-summary">
+                    <p style="color: #e74c3c;">Error: Patient ID mismatch</p>
+                </div>
+            `;
+            return;
+        }
+        
+        // Render the summary
+        container.innerHTML = `
+            <div class="discharge-summary-view">
+                <div class="discharge-header">
+                    <h2>✅ DISCHARGE SUMMARY</h2>
+                    <p style="color: #27ae60; font-weight: bold;">Patient Successfully Discharged</p>
+                    <p style="color: #666; font-size: 14px; margin-top: 5px;">VitalsKare AI Hospital System</p>
+                </div>
+                
+                <div class="patient-info-grid">
+                    <div class="info-item">
+                        <span class="info-label">Patient Name:</span>
+                        <span class="info-value">${summary.patient_name || 'N/A'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Age:</span>
+                        <span class="info-value">${summary.age || 'N/A'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Gender:</span>
+                        <span class="info-value">${summary.gender || 'N/A'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Blood Group:</span>
+                        <span class="info-value">${summary.blood_group || 'N/A'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Admission Date:</span>
+                        <span class="info-value">${summary.admission_date || 'N/A'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Discharge Date:</span>
+                        <span class="info-value">${summary.discharge_date || 'N/A'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Length of Stay:</span>
+                        <span class="info-value">${summary.length_of_stay || 'N/A'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Attending Doctor:</span>
+                        <span class="info-value">${summary.attending_doctor || 'N/A'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Total Bill:</span>
+                        <span class="info-value" style="font-weight: bold; color: #27ae60;">$${summary.total_bill ? summary.total_bill.toFixed(2) : '0.00'}</span>
+                    </div>
+                </div>
+                
+                ${summary.admission_details ? `
+                <div class="summary-section">
+                    <h3>🏥 Admission Details</h3>
+                    <p>${summary.admission_details}</p>
+                </div>
+                ` : ''}
+                
+                ${summary.hospital_course ? `
+                <div class="summary-section">
+                    <h3>📋 Hospital Course</h3>
+                    <p>${summary.hospital_course}</p>
+                </div>
+                ` : ''}
+                
+                ${summary.diagnoses ? `
+                <div class="summary-section">
+                    <h3>🔬 Diagnoses</h3>
+                    <p>${summary.diagnoses}</p>
+                </div>
+                ` : ''}
+                
+                ${summary.procedures_treatments ? `
+                <div class="summary-section">
+                    <h3>💉 Procedures & Treatments</h3>
+                    <p>${summary.procedures_treatments}</p>
+                </div>
+                ` : ''}
+                
+                ${summary.medications ? `
+                <div class="summary-section">
+                    <h3>💊 Medications at Discharge</h3>
+                    <p>${summary.medications}</p>
+                </div>
+                ` : ''}
+                
+                ${summary.followup_instructions ? `
+                <div class="summary-section">
+                    <h3>📅 Follow-up Instructions</h3>
+                    <p>${summary.followup_instructions}</p>
+                </div>
+                ` : ''}
+                
+                ${summary.discharge_condition ? `
+                <div class="summary-section">
+                    <h3>✅ Discharge Condition & Prognosis</h3>
+                    <p>${summary.discharge_condition}</p>
+                </div>
+                ` : ''}
+                
+                <div class="discharge-actions">
+                    <button class="btn btn-primary" onclick="downloadDischargePDF(${patientId})" style="padding: 12px 30px;">
+                        📥 Download PDF
+                    </button>
+                    <button class="btn btn-success" onclick="window.print()" style="padding: 12px 30px;">
+                        🖨️ Print Summary
+                    </button>
+                    <button class="btn" style="background: #95a5a6; color: white; padding: 12px 30px;" onclick="closeModal('patientDetailsModal')">
+                        ✕ Close
+                    </button>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 15px; background: #e8f5e9; border-radius: 8px; border-left: 4px solid #27ae60;">
+                    <p style="margin: 0; font-size: 13px; color: #666;">
+                        <strong>Generated:</strong> ${new Date(summary.created_at).toLocaleString()}<br>
+                        <strong>System:</strong> VitalsKare AI - Automated Medical Documentation
+                    </p>
+                </div>
+            </div>
+        `;
+    })
+    .catch(err => {
+        console.error('Error loading discharge summary:', err);
+        container.innerHTML = `
+            <div class="no-summary">
+                <div style="font-size: 48px; margin-bottom: 15px; color: #e74c3c;">⚠️</div>
+                <p style="color: #e74c3c;"><strong>Error Loading Discharge Summary</strong></p>
+                <p style="font-size: 14px; color: #666; margin-top: 10px;">${err.message}</p>
+                <button class="btn btn-primary" onclick="loadDischargeSummary(${patientId})" style="margin-top: 20px;">
+                    🔄 Retry
+                </button>
+            </div>
+        `;
+    });
+}
+
+function downloadDischargePDF(patientId) {
+    showNotification('Generating PDF... Please wait...', 'info');
+    
+    // Open PDF in new window/download
+    window.open(`/api/patients/${patientId}/discharge-summary/pdf`, '_blank');
+    
+    setTimeout(() => {
+        showNotification('PDF download started!', 'success');
+    }, 1000);
+}
+
+
+
+function downloadDischargePDF(patientId) {
+    showNotification('Generating PDF...', 'info');
+    window.location.href = `/api/patients/${patientId}/discharge-summary/pdf`;
+}
+
+    // 💊 ===== MEDICINE MANAGEMENT FUNCTIONS =====
+    // Convert frequency text to numeric value (1-4 times per day)
+    function frequencyToNumber(frequencyText) {
+        const map = {
+            'Once daily': 1,
+            'Twice daily': 2,
+            'Thrice daily': 3,
+            'Every 4 hours': 4,
+            'Every 6 hours': 4,
+            'Every 8 hours': 3,
+            'Every 12 hours': 2,
+            'As needed': 1
+        };
+        return map[frequencyText] || 1;
+    }
+
+    // Convert numeric frequency back to text
+    function numberToFrequency(num) {
+        const map = {1: 'Once daily', 2: 'Twice daily', 3: 'Thrice daily', 4: 'Every 6 hours'};
+        return map[num] || 'Once daily';
+    }
+
+    function loadMedicines() {
+        const patientId = document.getElementById('medicinePatientFilter')?.value || '';
+        const status = document.getElementById('medicineStatusFilter')?.value || '';
+        
+        let url = '/api/medicines';
+        if (patientId) url += `?patientid=${patientId}`;
+        
+        fetch(url)
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                return r.json();
+            })
+            .then(medicines => {
+                const tbody = document.getElementById('medicinesTableBody');
+                if (!medicines || medicines.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 20px; color: #999;">No medicines scheduled</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = medicines.map(m => `
+                    <tr style="border-bottom: 1px solid #e0e0e0;">
+                        <td style="padding: 12px;">${m.patientname || 'N/A'}</td>
+                        <td style="padding: 12px;"><strong>${m.name}</strong></td>
+                        <td style="padding: 12px; text-align: center;">${m.dosage}</td>
+                        <td style="padding: 12px; text-align: center;">${numberToFrequency(m.frequency)}</td>
+                        <td style="padding: 12px; text-align: center;">
+                            <span style="font-size: 12px; background: #e8f5e9; color: #2e7d32; padding: 4px 8px; border-radius: 4px;">
+                                ${m.nextdose ? new Date(m.nextdose).toLocaleTimeString() : 'N/A'}
+                            </span>
+                        </td>
+                        <td style="padding: 12px; text-align: center;">
+                            <span style="padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; 
+                                ${m.status === 'pending' ? 'background: #fff3cd; color: #856404;' : 
+                                  m.status === 'given' ? 'background: #d4edda; color: #155724;' : 
+                                  'background: #f8d7da; color: #721c24;'}">
+                                ${m.status.toUpperCase()}
+                            </span>
+                        </td>
+                        <td style="padding: 12px; text-align: center;">
+                            ${m.status === 'pending' ? `
+                                <button class="btn btn-success" onclick="giveMedicine(${m.id})" style="padding: 6px 12px; font-size: 12px;">✓ Given</button>
+                            ` : ''}
+                            <button class="btn btn-danger" onclick="deleteMedicine(${m.id})" style="padding: 6px 12px; font-size: 12px; margin-left: 5px;">🗑️</button>
+                        </td>
+                    </tr>
+                `).join('');
+            })
+            .catch(err => {
+                console.error('Error loading medicines:', err);
+                showNotification(`Error loading medicines: ${err.message}`, 'error');
+            });
+    }
+
+    function addMedicine() {
+        const form = document.getElementById('addMedicineForm');
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+        
+        // Convert field names to match API expectations
+        const payload = {
+            patientid: parseInt(data.patient_id),
+            name: data.medicine_name,
+            dosage: data.dosage,
+            frequency: frequencyToNumber(data.frequency),
+            notes: data.notes || ''
+        };
+        
+        // Validate
+        if (!payload.patientid || !payload.name || !payload.dosage || !payload.frequency) {
+            showNotification('Please fill all required fields', 'error');
+            return;
+        }
+        
+        fetch('/api/medicines', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+            return r.json();
+        })
+        .then(result => {
+            if (result.error) {
+                showNotification(result.error, 'error');
+            } else {
+                showNotification('✅ Medicine schedule added successfully!', 'success');
+                form.reset();
+                document.getElementById('addMedicineModal').style.display = 'none';
+                loadMedicines();
+            }
+        })
+        .catch(err => {
+            console.error('Error adding medicine:', err);
+            showNotification(`Error: ${err.message}`, 'error');
+        });
+    }
+
+    function giveMedicine(medicineId) {
+        fetch(`/api/medicines/${medicineId}/give`, { method: 'POST' })
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
+            .then(result => {
+                showNotification('✅ Medicine marked as given!', 'success');
+                loadMedicines();
+            })
+            .catch(err => showNotification(`Error: ${err.message}`, 'error'));
+    }
+
+    function deleteMedicine(medicineId) {
+        if (!confirm('Delete this medicine schedule?')) return;
+        
+        fetch(`/api/medicines/${medicineId}`, { method: 'DELETE' })
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
+            .then(result => {
+                showNotification('Medicine schedule deleted', 'info');
+                loadMedicines();
+            })
+            .catch(err => showNotification(`Error: ${err.message}`, 'error'));
+    }
+
+    // 💉 ===== IV DRIP MANAGEMENT FUNCTIONS =====
+    function loadIVDrips() {
+        const patientId = document.getElementById('ivDripPatientFilter')?.value || '';
+        
+        let url = '/api/ivdrips';
+        if (patientId) url += `?patientid=${patientId}`;
+        
+        fetch(url)
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
+            .then(drips => {
+                const container = document.getElementById('ivDripsContainer');
+                if (!drips || drips.length === 0) {
+                    container.innerHTML = '<div style="text-align: center; color: #999; padding: 40px; grid-column: 1/-1;">No active IV drips</div>';
+                    return;
+                }
+                
+                container.innerHTML = drips.map(d => {
+                    const startTime = new Date(d.starttime);
+                    const endTime = new Date(d.endtime);
+                    const now = new Date();
+                    const totalMs = endTime - startTime;
+                    const elapsedMs = now - startTime;
+                    const progressPercent = Math.min(100, Math.max(0, (elapsedMs / totalMs) * 100));
+                    const remainingMs = endTime - now;
+                    const remainingHours = Math.floor(remainingMs / 3600000);
+                    const remainingMins = Math.floor((remainingMs % 3600000) / 60000);
+                    const statusColor = d.status === 'running' ? '#27ae60' : '#95a5a6';
+                    
+                    return `
+                        <div class="iv-drip-card" style="background: white; border: 2px solid ${statusColor}; border-radius: 12px; padding: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                                <div>
+                                    <div style="font-size: 14px; color: #666;">Patient: <strong>${d.patientname}</strong></div>
+                                    <div style="font-size: 12px; color: #999; margin-top: 4px;">${d.fluidtype}</div>
+                                </div>
+                                <span style="background: ${statusColor}; color: white; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: bold;">
+                                    ${d.status.toUpperCase()}
+                                </span>
+                            </div>
+                            
+                            <div style="margin: 15px 0;">
+                                <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 6px;">
+                                    <span><strong>${d.totalvolume}mL</strong> @ <strong>${d.driprate}mL/hr</strong></span>
+                                    <span style="color: #666;">${progressPercent.toFixed(0)}%</span>
+                                </div>
+                                <div style="background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden;">
+                                    <div style="background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); height: 100%; width: ${progressPercent}%; transition: width 0.5s;"></div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: #f5f5f5; padding: 10px; border-radius: 8px; margin: 12px 0; font-size: 13px;">
+                                <div style="margin-bottom: 6px;">⏱️ <strong>Time Remaining:</strong> ${remainingHours}h ${remainingMins}m</div>
+                                <div style="font-size: 11px; color: #666;">End: ${endTime.toLocaleTimeString()}</div>
+                            </div>
+                            
+                            ${d.status === 'running' ? `
+                                <button class="btn btn-danger" onclick="stopIVDrip(${d.id})" style="width: 100%; padding: 10px; font-size: 12px; margin-top: 10px;">
+                                    ⏹️ Stop/Complete Drip
+                                </button>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+            })
+            .catch(err => {
+                console.error('Error loading IV drips:', err);
+                showNotification(`Error loading IV drips: ${err.message}`, 'error');
+            });
+    }
+
+    function addIVDrip() {
+        const form = document.getElementById('addIVDripForm');
+        const formData = new FormData(form);
+        const data = Object.fromEntries(formData);
+        
+        // Convert field names to match API expectations
+        const payload = {
+            patientid: parseInt(data.patient_id),
+            fluidtype: data.iv_type,
+            driprate: parseFloat(data.drip_rate),
+            totalvolume: parseFloat(data.volume),
+            starttime: data.start_time ? new Date(data.start_time).toISOString() : new Date().toISOString(),
+            notes: data.notes || ''
+        };
+        
+        // Validate
+        if (!payload.patientid || !payload.fluidtype || !payload.driprate || !payload.totalvolume) {
+            showNotification('Please fill all required fields', 'error');
+            return;
+        }
+        
+        fetch('/api/ivdrips', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+            headers: { 'Content-Type': 'application/json' }
+        })
+        .then(r => {
+            if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+            return r.json();
+        })
+        .then(result => {
+            if (result.error) {
+                showNotification(result.error, 'error');
+            } else {
+                showNotification('✅ IV drip started successfully!', 'success');
+                form.reset();
+                document.getElementById('addIVDripModal').style.display = 'none';
+                loadIVDrips();
+            }
+        })
+        .catch(err => {
+            console.error('Error starting IV drip:', err);
+            showNotification(`Error: ${err.message}`, 'error');
+        });
+    }
+
+    function stopIVDrip(dripId) {
+        if (!confirm('Complete this IV drip?')) return;
+        
+        fetch(`/api/ivdrips/${dripId}/stop`, { method: 'POST' })
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
+            .then(result => {
+                showNotification('✅ IV drip stopped', 'success');
+                loadIVDrips();
+            })
+            .catch(err => showNotification(`Error: ${err.message}`, 'error'));
+    }
+
+    // 📋 ===== VITALS SCHEDULE FUNCTIONS =====
+    function loadVitalsSchedule() {
+        const patientId = document.getElementById('vitalsPatientFilter')?.value || '';
+        
+        let url = '/api/vitals-schedule';
+        if (patientId) url += `?patientid=${patientId}`;
+        
+        fetch(url)
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
+            .then(schedules => {
+                const tbody = document.getElementById('vitalsScheduleTableBody');
+                if (!schedules || schedules.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 20px; color: #999;">No vitals scheduled. Click "Initialize Schedules" to create them.</td></tr>';
+                    return;
+                }
+                
+                tbody.innerHTML = schedules.map(s => {
+                    const scheduledTime = new Date(s.nextcheck);
+                    const now = new Date();
+                    const timeRemaining = scheduledTime - now;
+                    const isOverdue = timeRemaining < 0;
+                    const hours = Math.floor(Math.abs(timeRemaining) / 3600000);
+                    const mins = Math.floor((Math.abs(timeRemaining) % 3600000) / 60000);
+                    const riskColors = { 'Low': '#27ae60', 'Medium': '#f39c12', 'High': '#e74c3c' };
+                    const riskLevelText = s.risklevel.charAt(0).toUpperCase() + s.risklevel.slice(1);
+                    
+                    return `
+                        <tr style="border-bottom: 1px solid #e0e0e0;">
+                            <td style="padding: 12px;">${s.patientname}</td>
+                            <td style="padding: 12px; text-align: center;">
+                                <span style="background: ${riskColors[riskLevelText]}; color: white; padding: 4px 10px; border-radius: 4px; font-size: 12px;">
+                                    ${riskLevelText}
+                                </span>
+                            </td>
+                            <td style="padding: 12px; text-align: center; font-size: 13px;">
+                                ${scheduledTime.toLocaleString()}
+                            </td>
+                            <td style="padding: 12px; text-align: center;">
+                                <span style="padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold;
+                                    ${isOverdue ? 'background: #f8d7da; color: #721c24;' : 'background: #fff3cd; color: #856404;'}">
+                                    ${isOverdue ? '⚠️ OVERDUE' : '⏳ PENDING'}
+                                </span>
+                            </td>
+                            <td style="padding: 12px; text-align: center; font-size: 12px;">
+                                ${isOverdue ? `<span style="color: #e74c3c; font-weight: bold;">OVERDUE ${hours}h ${mins}m</span>` : 
+                                  `<span style="color: #27ae60;">${hours}h ${mins}m</span>`}
+                            </td>
+                            <td style="padding: 12px; text-align: center;">
+                                <button class="btn btn-primary" onclick="showRecordVitalsModal(${s.patientid})" style="padding: 6px 12px; font-size: 12px;">
+                                    📊 Record
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            })
+            .catch(err => {
+                console.error('Error loading vitals schedule:', err);
+                showNotification(`Error loading vitals: ${err.message}`, 'error');
+            });
+    }
+
+    function initializeVitalsSchedule() {
+        showNotification('Initializing vitals schedules for all patients...', 'info');
+        
+        fetch('/api/vitals-schedule/initialize', { method: 'POST' })
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status}`);
+                return r.json();
+            })
+            .then(result => {
+                showNotification('✅ Vitals schedules initialized! Check each patient\'s risk level.', 'success');
+                loadVitalsSchedule();
+            })
+            .catch(err => {
+                console.error('Error initializing vitals:', err);
+                showNotification(`Error: ${err.message}`, 'error');
+            });
+    }
+
+    // Load nurse feature dropdowns on page load
+    function populateNurseDropdowns() {
+        fetch('/api/patients')
+            .then(r => r.json())
+            .then(patients => {
+                // Fill medicine patient dropdown
+                const medSelectId = document.getElementById('medicinePatientSelect');
+                if (medSelectId && patients) {
+                    medSelectId.innerHTML = '<option value="">Select Patient</option>' + 
+                        patients.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                }
+                
+                // Fill IV drip patient dropdown
+                const ivSelectId = document.getElementById('ivDripPatientSelect');
+                if (ivSelectId && patients) {
+                    ivSelectId.innerHTML = '<option value="">Select Patient</option>' + 
+                        patients.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                }
+                
+                // Fill filter dropdowns
+                const medFilterId = document.getElementById('medicinePatientFilter');
+                if (medFilterId && patients) {
+                    medFilterId.innerHTML = '<option value="">All Patients</option>' + 
+                        patients.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                }
+                
+                const ivFilterId = document.getElementById('ivDripPatientFilter');
+                if (ivFilterId && patients) {
+                    ivFilterId.innerHTML = '<option value="">All Patients</option>' + 
+                        patients.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                }
+                
+                const vitalsFilterId = document.getElementById('vitalsPatientFilter');
+                if (vitalsFilterId && patients) {
+                    vitalsFilterId.innerHTML = '<option value="">All Patients</option>' + 
+                        patients.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                }
+            })
+            .catch(err => console.error('Error populating dropdowns:', err));
+    }
+
+    // Hook into existing DOMContentLoaded
+    const originalDOMContentLoaded = document.onreadystatechange;
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(() => {
+            populateNurseDropdowns();
+            loadMedicines();
+            loadIVDrips();
+            loadVitalsSchedule();
+        }, 1000);
+    });
+
+    // Handle form submissions
+    document.getElementById('addMedicineForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addMedicine();
+    });
+
+    document.getElementById('addIVDripForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        addIVDrip();
+    });
+
+    // WebSocket listeners for real-time updates
+    if (socket) {
+        socket.on('medicine_given', () => loadMedicines());
+        socket.on('medicine_added', () => loadMedicines());
+        socket.on('medicine_deleted', () => loadMedicines());
+        socket.on('iv_drip_started', () => loadIVDrips());
+        socket.on('iv_drip_stopped', () => loadIVDrips());
+        socket.on('vitals_recorded', () => loadVitalsSchedule());
+    }
+
+    // Auto-refresh nurse features every 30 seconds
+    setInterval(() => {
+        if (document.getElementById('medicinesTableBody')?.offsetParent !== null) {
+            loadMedicines();
+        }
+        if (document.getElementById('ivDripsContainer')?.offsetParent !== null) {
+            loadIVDrips();
+        }
+        if (document.getElementById('vitalsScheduleTableBody')?.offsetParent !== null) {
+            loadVitalsSchedule();
+        }
+    }, 30000);
+
+    </script>
+</body>
+
+</html>
